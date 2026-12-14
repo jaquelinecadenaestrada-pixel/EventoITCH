@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>EventoITCH - Inicio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+    
+    <style>
+        :root {
+            --primary: #0d2b5e;
+            --accent: #ec4899;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-dark: #1e293b;
+            --text-gray: #64748b;
+        }
+        body { background-color: var(--bg); font-family: 'DM Sans', sans-serif; margin: 0; padding: 0; }
+        .custom-container { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+        
+        .hero-section {
+            text-align: center; margin-bottom: 50px;
+            background: linear-gradient(135deg, #0d2b5e 0%, #1a1a2e 100%);
+            color: white; padding: 70px 20px; border-radius: 24px;
+            box-shadow: 0 20px 40px -10px rgba(13, 43, 94, 0.4);
+            position: relative; overflow: hidden;
+            animation: fadeInDown 0.8s var(--ee);
+        }
+        
+        .hero-section::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(236,72,153,0.1) 0%, transparent 60%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate { 100% { transform: rotate(360deg); } }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .hero-label { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #a78bfa; margin-bottom: 15px; position: relative; }
+        .hero-title { font-family: 'Space Grotesk', sans-serif; font-size: 3.5rem; font-weight: 700; margin: 0 0 15px 0; position: relative; }
+        .hero-title span { background: linear-gradient(90deg, #a78bfa, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { font-size: 1.1rem; color: #cbd5e1; max-width: 600px; margin: 0 auto; position: relative; }
+        
+        .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.8rem; color: var(--text-dark); margin-bottom: 25px; border-bottom: 3px solid var(--accent); display: inline-block; padding-bottom: 5px;}
+        
+        .eventos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; margin-bottom: 60px; }
+        .evento-card { 
+            background: white; border-radius: 16px; padding: 24px; border-left: 6px solid var(--primary); 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); 
+            transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1); 
+            position: relative; overflow: hidden;
+            animation: slideUpFade 0.6s ease backwards;
+        }
+        
+        @keyframes slideUpFade { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .evento-card:nth-child(1) { animation-delay: 0.1s; }
+        .evento-card:nth-child(2) { animation-delay: 0.2s; }
+        .evento-card:nth-child(3) { animation-delay: 0.3s; }
+        .evento-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .evento-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 20px 30px -10px rgba(13, 43, 94, 0.15); }
+        .evento-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; margin: 0 0 10px 0; color: var(--text-dark); }
+        .evento-card p { margin: 0 0 8px 0; font-size: 0.95rem; color: var(--text-gray); line-height: 1.5; }
+        .evento-date { font-weight: 700; color: var(--accent); margin-top: 15px; display: block; font-size: 0.85rem;}
+
+        .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .module-card { 
+            background: var(--card-bg); padding: 25px; border-radius: 16px; text-decoration: none; 
+            border: 1px solid #e2e8f0; transition: all 0.4s var(--es); display: flex; flex-direction: column; 
+            position: relative; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); 
+        }
+        .module-card::before { 
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; 
+            background: linear-gradient(to right, #a78bfa, #ec4899); 
+            opacity: 0; transition: opacity 0.3s ease; 
+        }
+        .module-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px -5px rgba(13, 43, 94, 0.15); border-color: #a78bfa; }
+        .module-card:hover::before { opacity: 1; }
+        
+        .module-name { font-family: 'Space Grotesk', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--text-dark); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+        .module-desc { font-size: 0.9rem; color: var(--text-gray); line-height: 1.5; }
+        .module-arrow { color: var(--accent); font-size: 1.2rem; font-weight: bold; transition: transform 0.3s ease; }
+        .module-card:hover .module-arrow { transform: translateX(8px); }
+    </style>
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="custom-container">
+        <section class="hero-section">
+            <div class="hero-label">// Sistema de Gestión de Eventos</div>
+            <h1 class="hero-title">Bienvenidos a <span>EventoITCH</span></h1>
+            <p class="hero-subtitle">Plataforma centralizada para la gestión de eventos, agenda, asistencia y control de alumnos del Instituto Tecnológico de Chilpancingo.</p>
+        </section>
+
+        <!-- CARTELERA PÚBLICA DE EVENTOS -->
+        <div th:if="${eventos != null and !#lists.isEmpty(eventos)}">
+            <h2 class="section-title">Próximos Eventos</h2>
+            <div class="eventos-grid">
+                <th:block th:each="ev, iter : ${eventos}">
+                    <a sec:authorize="hasAnyAuthority('ROLE_ESTUDIANTE', 'ROLE_INVITADO')"
+                       th:href="@{/inscripcion/nuevainscripcion(eventoId=${ev.id})}"
+                       class="evento-card"
+                       style="text-decoration: none; display: block; cursor: pointer; border-left-color: #ec4899;">
+                        <h3 th:text="${ev.titulo}">Nombre del Evento</h3>
+                        <p th:text="${ev.descripcion}">Descripción corta del evento...</p>
+                        <p style="margin-top: 10px;">
+                            <strong>Lugar:</strong>
+                            <span th:text="${ev.espacio != null ? ev.espacio.nombre : 'Por definir'}"></span>
+                        </p>
+                        <div th:with="agendaEvento=${agendasMap.get(ev.id)}">
+                            <p th:if="${agendaEvento != null}" style="margin-top: 5px;">
+                                <strong>Horario:</strong> 
+                                <span th:text="${#temporals.format(agendaEvento.horaInicio, 'HH:mm')} + ' a ' + ${#temporals.format(agendaEvento.horaFin, 'HH:mm')}"></span>
+                            </p>
+                        </div>
+                        <span class="evento-date" th:text="'📅 Del ' + ${#temporals.format(ev.fechaInicio, 'dd/MM/yyyy')} + ' al ' + ${#temporals.format(ev.fechaFin, 'dd/MM/yyyy')}"></span>
+                        <div style="margin-top: 15px;">
+                            <span class="btn btn-primary btn-sm">Inscribirme →</span>
+                        </div>
+                    </a>
+
+                    <div sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR', 'ROLE_DOCENTE')" class="evento-card">
+                        <h3 th:text="${ev.titulo}">Nombre del Evento</h3>
+                        <p th:text="${ev.descripcion}">Descripción corta del evento...</p>
+                        <p style="margin-top: 10px;">
+                            <strong>Lugar:</strong>
+                            <span th:text="${ev.espacio != null ? ev.espacio.nombre : 'Por definir'}"></span>
+                        </p>
+                        <div th:with="agendaEvento=${agendasMap.get(ev.id)}">
+                            <p th:if="${agendaEvento != null}" style="margin-top: 5px;">
+                                <strong>Horario:</strong> 
+                                <span th:text="${#temporals.format(agendaEvento.horaInicio, 'HH:mm')} + ' a ' + ${#temporals.format(agendaEvento.horaFin, 'HH:mm')}"></span>
+                            </p>
+                        </div>
+                        <span class="evento-date" th:text="'📅 Del ' + ${#temporals.format(ev.fechaInicio, 'dd/MM/yyyy')} + ' al ' + ${#temporals.format(ev.fechaFin, 'dd/MM/yyyy')}"></span>
+                    </div>
+
+                    <div sec:authorize="!isAuthenticated()" class="evento-card">
+                        <h3 th:text="${ev.titulo}">Nombre del Evento</h3>
+                        <p th:text="${ev.descripcion}">Descripción corta del evento...</p>
+                        <p style="margin-top: 10px;">
+                            <strong>Lugar:</strong>
+                            <span th:text="${ev.espacio != null ? ev.espacio.nombre : 'Por definir'}"></span>
+                        </p>
+                        <div th:with="agendaEvento=${agendasMap.get(ev.id)}">
+                            <p th:if="${agendaEvento != null}" style="margin-top: 5px;">
+                                <strong>Horario:</strong> 
+                                <span th:text="${#temporals.format(agendaEvento.horaInicio, 'HH:mm')} + ' a ' + ${#temporals.format(agendaEvento.horaFin, 'HH:mm')}"></span>
+                            </p>
+                        </div>
+                        <span class="evento-date" th:text="'📅 Del ' + ${#temporals.format(ev.fechaInicio, 'dd/MM/yyyy')} + ' al ' + ${#temporals.format(ev.fechaFin, 'dd/MM/yyyy')}"></span>
+                        <div style="margin-top: 15px;">
+                            <a th:href="@{/login}" class="btn btn-ghost btn-sm">Inicia sesión para inscribirte</a>
+                        </div>
+                    </div>
+                </th:block>
+            </div>
+        </div>
+        <div th:if="${eventos == null or #lists.isEmpty(eventos)}" style="text-align: center; color: #64748b; margin-bottom: 40px;">
+            <p>No hay eventos próximos programados por el momento.</p>
+        </div>
+
+        <h2 class="section-title" sec:authorize="isAuthenticated()">Módulos del Sistema</h2>
+        
+        <div class="module-grid" sec:authorize="isAuthenticated()">
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR')" th:href="@{/categoria/listacategoria}" class="module-card">
+                <div class="module-name">Categorías <span class="module-arrow">→</span></div>
+                <div class="module-desc">Clasificación y etiquetado de los eventos.</div>
+            </a>
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR')" th:href="@{/espacio/listaespacio}" class="module-card">
+                <div class="module-name">Espacios <span class="module-arrow">→</span></div>
+                <div class="module-desc">Gestión de recintos, aulas e infraestructura disponible.</div>
+            </a>
+            <a sec:authorize="hasAuthority('ROLE_ADMINISTRADOR')" th:href="@{/usuario/listausuario}" class="module-card">
+                <div class="module-name">Usuarios <span class="module-arrow">→</span></div>
+                <div class="module-desc">Administración de alumnos, docentes y personal administrativo.</div>
+            </a>
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR')" th:href="@{/evento/listaevento}" class="module-card">
+                <div class="module-name">Eventos <span class="module-arrow">→</span></div>
+                <div class="module-desc">Creación y gestión principal de la información de los eventos.</div>
+            </a>
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR')" th:href="@{/agenda/listaagenda}" class="module-card">
+                <div class="module-name">Agenda <span class="module-arrow">→</span></div>
+                <div class="module-desc">Control de fechas, horarios y prevención de traslapes.</div>
+            </a>
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR', 'ROLE_ESTUDIANTE', 'ROLE_DOCENTE', 'ROLE_INVITADO')" th:href="@{/inscripcion/listainscripcion}" class="module-card">
+                <div class="module-name">Inscripciones <span class="module-arrow">→</span></div>
+                <div class="module-desc">Registro de alumnos, control de cupos y listas de espera.</div>
+            </a>
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR', 'ROLE_ESTUDIANTE', 'ROLE_DOCENTE', 'ROLE_INVITADO')" th:href="@{/qr/validar}" class="module-card">
+                <div class="module-name">Validar QR <span class="module-arrow">→</span></div>
+                <div class="module-desc">Escaneo y verificación rápida de códigos QR para acceso.</div>
+            </a>
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR', 'ROLE_ESTUDIANTE', 'ROLE_DOCENTE', 'ROLE_INVITADO')" th:href="@{/asistencia/listaasistencia}" class="module-card">
+                <div class="module-name">Asistencia <span class="module-arrow">→</span></div>
+                <div class="module-desc">Registro y verificación de entrada de los participantes.</div>
+            </a>
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR')" th:href="@{/constancia/listaconstancia}" class="module-card">
+                <div class="module-name">Constancias <span class="module-arrow">→</span></div>
+                <div class="module-desc">Generación automática de constancias oficiales en PDF.</div>
+            </a>
+            <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR', 'ROLE_ESTUDIANTE', 'ROLE_DOCENTE', 'ROLE_INVITADO')" th:href="@{/notificacion/listanotificacion}" class="module-card">
+                <div class="module-name">Notificaciones <span class="module-arrow">→</span></div>
+                <div class="module-desc">Alertas automáticas por cambios o recordatorios.</div>
+            </a>
+            <a sec:authorize="hasAuthority('ROLE_ADMINISTRADOR')" th:href="@{/reporte/listareporte}" class="module-card">
+                <div class="module-name">Reportes <span class="module-arrow">→</span></div>
+                <div class="module-desc">Consulta de métricas, estadísticas y resúmenes.</div>
+            </a>
+            <a sec:authorize="hasAuthority('ROLE_ADMINISTRADOR')" th:href="@{/clima/listaclima}" class="module-card">
+                <div class="module-name">Clima <span class="module-arrow">→</span></div>
+                <div class="module-desc">Pronóstico y condiciones meteorológicas para eventos.</div>
+            </a>
+        </div>
+        
+        <div sec:authorize="!isAuthenticated()" style="text-align: center; margin-top: 40px;">
+            <p style="color: var(--text-gray); margin-bottom: 20px;">Inicia sesión para acceder a los módulos de gestión.</p>
+            <a th:href="@{/login}" class="btn btn-primary" style="padding: 15px 30px; font-size: 1.1rem;">Iniciar Sesión</a>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

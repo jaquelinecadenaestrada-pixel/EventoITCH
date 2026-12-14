@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle del Evento</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Detalle del <span class="grd">Evento</span></h1>
+            </div>
+            <a th:href="@{/evento/listaevento}" class="btn btn-ghost">← Regresar</a>
+        </div>
+
+        <div class="detail-card">
+            <ul class="detail-list">
+                <li><span class="lbl">ID</span><span class="val" th:text="${evento.id}"></span></li>
+                <li><span class="lbl">Título</span><span class="val" th:text="${evento.titulo}"></span></li>
+                <li><span class="lbl">Descripción</span><span class="val" th:text="${evento.descripcion}"></span></li>
+                <li><span class="lbl">Categoría</span><span class="val" th:text="${evento.categoria != null ? evento.categoria.nombre : 'N/A'}"></span></li>
+                <li><span class="lbl">Espacio</span><span class="val" th:text="${evento.espacio != null ? evento.espacio.nombre : 'N/A'}"></span></li>
+                <li><span class="lbl">Organizador</span><span class="val" th:text="${evento.organizador}"></span></li>
+                <li><span class="lbl">Cupo Máximo</span><span class="val" th:text="${evento.cupoMaximo}"></span></li>
+                <li><span class="lbl">Al aire libre</span><span class="val" th:text="${evento.esALAIreLibre ? 'Sí' : 'No'}"></span></li>
+                <li><span class="lbl">Estado</span><span class="val" th:text="${evento.estado}"></span></li>
+                <li>
+                    <span class="lbl">Estatus</span>
+                    <span class="val">
+                        <span class="chip" th:classappend="${evento.estatus == 1 ? ' chip-money' : ' chip-code'}" 
+                              th:text="${evento.estatus == 1 ? 'ACTIVO' : 'INACTIVO'}"></span>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

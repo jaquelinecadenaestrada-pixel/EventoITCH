@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Espacios</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Lista de <span class="grd">Espacios</span></h1>
+                <p>Gestión de recintos (Activos e Inactivos)</p>
+            </div>
+            <a th:href="@{/espacio/nuevoespacio}" class="btn btn-primary">+ Nuevo Espacio</a>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}"></div>
+        <div th:if="${error != null}" class="alert-error" th:text="${error}"></div>
+        
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>NOMBRE</th><th>TIPO</th><th>CAPACIDAD</th><th>UBICACIÓN</th><th>ESTADO OPERATIVO</th><th>ESTATUS</th><th class="actions">ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="e : ${listaEspacio}">
+                            <td><strong th:text="${e.id}"></strong></td>
+                            <td th:text="${e.nombre}"></td>
+                            <td><span class="chip" th:text="${e.tipo}"></span></td>
+                            <td th:text="${e.capacidad}"></td>
+                            <td th:text="${e.ubicacionFisica}"></td>
+                            <td><span class="chip chip-puesto" th:text="${e.estado}"></span></td>
+                            <td>
+                                <span class="chip" th:classappend="${e.estatus == 1 ? ' chip-money' : ' chip-danger'}" th:text="${e.estatus == 1 ? 'ACTIVO' : 'INACTIVO'}"></span>
+                            </td>
+                            <td class="actions"> 
+                                <a th:href="@{/espacio/editar/{id}(id=${e.id})}" class="btn btn-view">Editar</a>
+                                <a th:if="${e.estatus == 1}" th:href="@{/espacio/eliminar/{id}(id=${e.id})}" class="btn btn-danger" onclick="return confirm('¿Desactivar?');">Desactivar</a>
+                                <a th:if="${e.estatus == 0}" th:href="@{/espacio/reactivar/{id}(id=${e.id})}" class="btn btn-primary" onclick="return confirm('¿Reactivar?');">Reactivar</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(listaEspacio)}">
+                            <td colspan="8" style="text-align: center; padding: 20px; color: var(--ink-3);">No hay espacios registrados.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

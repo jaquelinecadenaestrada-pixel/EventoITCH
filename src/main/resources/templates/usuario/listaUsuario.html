@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Usuarios</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    <div class="page-wrap">
+        <div class="page-head">
+            <div><h1>Lista de <span class="grd">Usuarios</span></h1></div>
+            <a th:href="@{/usuario/nuevousuario}" class="btn btn-primary">+ Nuevo Usuario</a>
+        </div>
+        <div th:if="${msg != null}" class="alert" th:text="${msg}"></div>
+        
+        <div class="search-bar">
+            <form th:action="@{/usuario/listausuario}" method="GET" class="search-box">
+                <input type="text" name="buscar" th:value="${buscar}" placeholder="Buscar por nombre, username o control...">
+                <button type="submit" class="search-btn">⌕</button>
+            </form>
+            <a th:href="@{/usuario/listausuario}" class="btn btn-ghost">Limpiar</a>
+        </div>
+
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>FOTO</th><th>NOMBRE COMPLETO</th><th>USERNAME</th><th>EMAIL</th><th>RFC/CONTROL</th><th>TIPO</th><th>ESTATUS</th><th class="actions">ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${listaUsuario}">
+                            <td><strong th:text="${u.id}"></strong></td>
+                            <td>
+                                <img th:src="@{/imagenes/{img}(img=${u.fotografia})}" class="thumb" width="40" height="40" onerror="this.src='https://via.placeholder.com/40'">
+                            </td>
+                            <td th:text="${u.nombre + ' ' + u.apellidos}"></td>
+                            <td><span class="chip chip-code" th:text="${u.username}"></span></td>
+                            <td th:text="${u.email}"></td>
+                            <td th:text="${u.numeroControlOrfc}"></td>
+                            <td><span class="chip" th:text="${u.tipoUsuario}"></span></td>
+                            <td>
+                                <span class="chip" th:classappend="${u.estatus == 1 ? ' chip-money' : ' chip-danger'}" th:text="${u.estatus == 1 ? 'ACTIVO' : 'INACTIVO'}"></span>
+                            </td>
+                            <td class="actions"> 
+                                <a th:href="@{/usuario/editar/{id}(id=${u.id})}" class="btn btn-view">Editar</a>
+                                <a th:if="${u.estatus == 1}" th:href="@{/usuario/eliminar/{id}(id=${u.id})}" class="btn btn-danger" onclick="return confirm('¿Desactivar?');">Desactivar</a>
+                                <a th:if="${u.estatus == 0}" th:href="@{/usuario/reactivar/{id}(id=${u.id})}" class="btn btn-primary">Reactivar</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(listaUsuario)}">
+                            <td colspan="9" style="text-align: center; padding: 20px; color: var(--ink-3);">No hay usuarios registrados.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

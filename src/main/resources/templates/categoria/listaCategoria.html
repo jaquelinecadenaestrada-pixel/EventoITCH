@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Categorías</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    <div class="page-wrap">
+        <div class="page-head">
+            <div><h1>Lista de <span class="grd">Categorías</span></h1></div>
+            <a th:href="@{/categoria/nuevacategoria}" class="btn btn-primary">+ Nueva Categoría</a>
+        </div>
+        <div th:if="${msg != null}" class="alert" th:text="${msg}"></div>
+        
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr><th>ID</th><th>NOMBRE</th><th>DESCRIPCIÓN</th><th>COLOR</th><th>ESTATUS</th><th class="actions">ACCIÓN</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="cat : ${listaCategoria}">
+                            <td><strong th:text="${cat.id}"></strong></td>
+                            <td th:text="${cat.nombre}"></td>
+                            <td th:text="${cat.descripcion}"></td>
+                            <td><span class="chip" th:style="'background:' + ${cat.color} + '; color: #fff;'" th:text="${cat.color}"></span></td>
+                            <td>
+                                <span class="chip" th:classappend="${cat.estatus == 1 ? ' chip-money' : ' chip-danger'}" th:text="${cat.estatus == 1 ? 'ACTIVO' : 'INACTIVO'}"></span>
+                            </td>
+                            <td class="actions"> 
+                                <a th:href="@{/categoria/editar/{id}(id=${cat.id})}" class="btn btn-view">Editar</a>
+                                <a th:if="${cat.estatus == 1}" th:href="@{/categoria/eliminar/{id}(id=${cat.id})}" class="btn btn-danger" onclick="return confirm('¿Desactivar?');">Desactivar</a>
+                                <a th:if="${cat.estatus == 0}" th:href="@{/categoria/reactivar/{id}(id=${cat.id})}" class="btn btn-primary">Reactivar</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(listaCategoria)}">
+                            <td colspan="6" style="text-align: center; padding: 20px; color: var(--ink-3);">No hay categorías registradas.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

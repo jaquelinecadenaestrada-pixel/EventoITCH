@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${usuario.id != null ? 'Editar Usuario' : 'Nuevo Usuario'}">Usuario</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <h1 th:text="${usuario.id != null ? 'Editar Usuario' : 'Registro de Nuevo Usuario'}"></h1>
+        </div>
+
+        <div th:if="${error != null}" class="alert-error" th:text="${error}"></div>
+
+        <div class="form-card">
+            <form th:action="@{/usuario/guardar}" method="POST" th:object="${usuario}" enctype="multipart/form-data">
+                
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{estatus}">
+                <input type="hidden" th:field="*{fotografia}"> 
+                
+                <div class="form-grid">
+                    <div class="form-field">
+                        <label>Nombre</label>
+                        <input type="text" th:field="*{nombre}" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Apellidos</label>
+                        <input type="text" th:field="*{apellidos}" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Núm. Control / RFC</label>
+                        <input type="text" th:field="*{numeroControlOrfc}" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Email</label>
+                        <input type="email" th:field="*{email}" required>
+                    </div>
+                    <div class="form-field">
+                        <label>Teléfono</label>
+                        <input type="text" th:field="*{telefono}">
+                    </div>
+
+                    <div class="form-field">
+                        <label>Username (Usuario de acceso)</label>
+                        <input type="text" th:field="*{username}" required placeholder="Ej. juanperez">
+                    </div>
+                    
+                    <div class="form-field">
+                        <label>Contraseña</label>
+                        <input type="password" name="password" th:required="${usuario.id == null}" placeholder="Dejar vacío para conservar">
+                        <small th:if="${usuario.id != null}" style="color: #64748b; font-size: 11px;">* Dejar vacío para conservar la actual.</small>
+                    </div>
+                    
+                    <!-- 👇 AQUÍ ESTÁ LA UNIFICACIÓN 👇 -->
+                    <div class="form-field">
+                        <label>Rol y Tipo de Usuario</label>
+                        <select th:field="*{rol}" required>
+                            <option value="ROLE_ESTUDIANTE">ESTUDIANTE</option>
+                            <option value="ROLE_DOCENTE">DOCENTE</option>
+                            <option value="ROLE_ORGANIZADOR">ORGANIZADOR</option>
+                            <option value="ROLE_ADMINISTRADOR">ADMINISTRADOR</option>
+                            <option value="ROLE_INVITADO">INVITADO</option>
+                        </select>
+                        <small style="color: #64748b; font-size: 11px;">* Esto definirá sus permisos y cómo aparecerá en los reportes.</small>
+                    </div>
+
+                    <div class="form-field full">
+                        <label>Fotografía</label>
+                        <input type="file" name="archivoImagen" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/usuario/listausuario}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar Usuario</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

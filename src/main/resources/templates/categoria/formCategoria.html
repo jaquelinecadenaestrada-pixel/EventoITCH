@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${categoria.id != null ? 'Editar Categoría' : 'Nueva Categoría'}">Categoría</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <h1 th:text="${categoria.id != null ? 'Editar Categoría' : 'Registro de Nueva Categoría'}"></h1>
+        </div>
+
+        <!-- Contenedor de errores si los hay -->
+        <div th:if="${error != null}" class="alert-error" th:text="${error}" role="alert"></div>
+
+        <div class="form-card">
+            <form th:action="@{/categoria/guardar}" method="POST" th:object="${categoria}">
+                <!-- ID oculto vital para la edición -->
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{estatus}" value="1">
+                
+                <div class="form-grid">
+                    <div class="form-field full">
+                        <label for="nombre">Nombre de la Categoría</label>
+                        <input type="text" id="nombre" th:field="*{nombre}" placeholder="Ej. Académico" required>
+                    </div>
+                    
+                    <div class="form-field full">
+                        <label for="descripcion">Descripción</label>
+                        <input type="text" id="descripcion" th:field="*{descripcion}" placeholder="Describe la categoría" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="color">Color (Hex)</label>
+                        <input type="color" id="color" th:field="*{color}" value="#0d2b5e">
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/categoria/listacategoria}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar Categoría</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

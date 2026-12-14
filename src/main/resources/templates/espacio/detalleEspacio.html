@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle del Espacio</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Detalle del <span class="grd">Espacio</span></h1>
+            </div>
+            <a th:href="@{/espacio/listaespacio}" class="btn btn-ghost">← Regresar</a>
+        </div>
+
+        <div class="detail-card">
+            <ul class="detail-list">
+                <li><span class="lbl">ID</span><span class="val" th:text="${espacio.id}"></span></li>
+                <li><span class="lbl">Nombre</span><span class="val" th:text="${espacio.nombre}"></span></li>
+                <li><span class="lbl">Tipo</span><span class="val" th:text="${espacio.tipo}"></span></li>
+                <li><span class="lbl">Capacidad</span><span class="val" th:text="${espacio.capacidad}"></span></li>
+                <li><span class="lbl">Al aire libre</span><span class="val" th:text="${espacio.esALAIreLibre ? 'Sí' : 'No'}"></span></li>
+                <li><span class="lbl">Ubicación</span><span class="val" th:text="${espacio.ubicacionFisica}"></span></li>
+                <li><span class="lbl">Estado</span><span class="val" th:text="${espacio.estado}"></span></li>
+                <li>
+                    <span class="lbl">Estatus</span>
+                    <span class="val">
+                        <span class="chip" th:classappend="${espacio.estatus == 1 ? ' chip-money' : ' chip-code'}" 
+                              th:text="${espacio.estatus == 1 ? 'ACTIVO' : 'INACTIVO'}"></span>
+                    </span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

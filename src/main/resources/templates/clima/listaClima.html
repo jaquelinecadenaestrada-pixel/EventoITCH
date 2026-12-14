@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Módulo de Clima</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Módulo de <span class="grd">Clima</span></h1>
+                <p>Historial de consultas meteorológicas y alertas de riesgo</p>
+            </div>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}"></div>
+        <div th:if="${error != null}" class="alert-error" th:text="${error}"></div>
+
+        <!-- BUSCADOR POR NOMBRE DE EVENTO -->
+        <div class="search-bar">
+            <form th:action="@{/clima/listaclima}" method="GET" class="search-box">
+                <input type="text" name="buscar" th:value="${buscar}" placeholder="Buscar por nombre de evento...">
+                <button type="submit" class="search-btn">🔍</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>EVENTO</th>
+                            <th>CIUDAD</th>
+                            <th>TEMP.</th>
+                            <th>PROB. LLUVIA</th>
+                            <th>CONDICIÓN</th>
+                            <th>VIENTO</th>
+                            <th>FECHA CONSULTA</th>
+                            <th>ALERTA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${listaClima}">
+                            <td><strong th:text="${c.id}"></strong></td>
+                            <td th:text="${c.evento != null ? c.evento.titulo : 'N/A'}"></td>
+                            <td th:text="${c.ciudad}"></td>
+                            <td><span class="chip chip-puesto" th:text="${c.temperatura} + ' °C'"></span></td>
+                            <td><span class="chip" th:text="${c.probabilidadLluvia} + ' %'"></span></td>
+                            <td th:text="${c.condicionClimatica}"></td>
+                            <td th:text="${c.velocidadViento} + ' km/h'"></td>
+                            <td th:text="${#temporals.format(c.fechaConsulta, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td>
+                                <span class="chip" 
+                                      th:classappend="${c.alertaRiesgo == true ? ' chip-danger' : ' chip-money'}" 
+                                      th:text="${c.alertaRiesgo == true ? 'EN RIESGO' : 'SEGURO'}"></span>
+                            </td>
+                        </tr>
+                        <!-- Mensaje si no hay resultados en la búsqueda -->
+                        <tr th:if="${#lists.isEmpty(listaClima)}">
+                            <td colspan="9" style="text-align:center; padding: 20px; color: var(--ink-3);">
+                                No se encontraron registros de clima para ese evento.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

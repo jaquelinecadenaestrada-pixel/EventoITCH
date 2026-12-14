@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Eventos</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Lista de <span class="grd">Eventos</span></h1>
+                <p>Gestión principal de la información técnica del evento</p>
+            </div>
+            <a th:href="@{/evento/nuevoevento}" class="btn btn-primary">+ Nuevo Evento</a>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+        <div th:if="${error != null}" class="alert-error" th:text="${error}" role="alert"></div>
+        
+        <div class="search-bar">
+            <form th:action="@{/evento/listaevento}" method="GET" class="search-box">
+                <input type="text" name="buscar" th:value="${buscar}" placeholder="Buscar evento por título...">
+                <button type="submit" class="search-btn">⌕</button>
+            </form>
+            <a th:href="@{/evento/listaevento}" class="btn btn-ghost">Limpiar</a>
+        </div>
+
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>ID</th><th>TÍTULO</th><th>ESPACIO</th><th>CUPO</th><th>FECHAS</th><th>ESTADO</th><th>ESTATUS</th><th class="actions">ACCIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ev : ${listaEvento}">
+                            <td><strong th:text="${ev.id}"></strong></td>
+                            <td th:text="${ev.titulo}"></td>
+                            <td th:text="${ev.espacio != null ? ev.espacio.nombre : 'N/A'}"></td>
+                            <td th:text="${ev.cupoMaximo}"></td>
+                            <td>
+                                <span th:text="${#temporals.format(ev.fechaInicio, 'dd/MM/yyyy')}"></span> - 
+                                <span th:text="${#temporals.format(ev.fechaFin, 'dd/MM/yyyy')}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${ev.fechaFin != null and ev.fechaFin.isBefore(#temporals.createNow().toLocalDate())}" class="chip chip-danger">VENCIDO</span>
+                                <span th:unless="${ev.fechaFin != null and ev.fechaFin.isBefore(#temporals.createNow().toLocalDate())}"
+                                      class="chip" 
+                                      th:classappend="${ev.estado == 'PROGRAMADO' ? ' chip-money' : (ev.estado == 'EN_RIESGO' ? ' chip-code' : (ev.estado == 'CANCELADO' ? ' chip-danger' : ' chip-puesto'))}"
+                                      th:text="${ev.estado}"></span>
+                            </td>
+                            <td>
+                                <span class="chip" th:classappend="${ev.estatus == 1 ? ' chip-money' : ' chip-code'}" th:text="${ev.estatus == 1 ? 'ACTIVO' : 'INACTIVO'}"></span>
+                            </td>
+                            <td class="actions"> 
+                                <a th:href="@{/evento/editar/{id}(id=${ev.id})}" class="btn btn-view">Editar / Reprogramar</a>
+                                <a th:if="${ev.esALAIreLibre == true && ev.estado != 'CANCELADO' && ev.estado != 'FINALIZADO'}" th:href="@{/clima/consultar/{id}(id=${ev.id})}" class="btn btn-view">Clima</a>
+                                <a th:if="${ev.estado == 'EN_RIESGO'}" th:href="@{/evento/mantener/{id}(id=${ev.id})}" class="btn btn-primary btn-sm">Mantener</a>
+                                <a th:if="${ev.estado != 'CANCELADO' && ev.estado != 'FINALIZADO'}" th:href="@{/evento/cancelar/{id}(id=${ev.id})}" class="btn btn-danger" onclick="return confirm('¿Cancelar este evento? Se notificará a los inscritos.');">Cancelar</a>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(listaEvento)}">
+                            <td colspan="8" style="text-align: center; padding: 20px; color: var(--ink-3);">No hay eventos registrados.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

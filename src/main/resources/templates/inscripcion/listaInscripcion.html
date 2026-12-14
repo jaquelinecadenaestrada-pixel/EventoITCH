@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Inscripciones</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+    <style>
+        .section-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin: 30px 0 15px 0;
+            border-bottom: 2px solid var(--line);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1 th:if="${esAdmin}">Lista Global de <span class="grd">Inscripciones</span></h1>
+                <h1 th:if="${!esAdmin and esStaff}">Inscripciones a <span class="grd">Mis Eventos</span></h1>
+                <h1 th:if="${esEstudianteOInvitado and !esStaff}">Mis <span class="grd">Inscripciones</span></h1>
+                
+                <p th:if="${esAdmin}">Control total de registro de alumnos a eventos</p>
+                <p th:if="${!esAdmin and esStaff}">Alumnos registrados a los eventos que organizas</p>
+                <p th:if="${esEstudianteOInvitado and !esStaff}">Eventos en los que estás registrado actualmente</p>
+            </div>
+            
+            <a th:if="${esAdmin or (esStaff and !esInvitado and !esDocente) or (esEstudianteOInvitado and !esStaff)}" 
+               th:href="@{/inscripcion/nuevainscripcion}" 
+               class="btn btn-primary"
+               th:text="${esAdmin or esStaff ? '+ Nueva Inscripción' : (esInvitado ? '+ Solicitar Inscripción' : '+ Inscribirme a un Evento')}"></a>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+        <div th:if="${error != null}" class="alert-error" th:text="${error}" role="alert"></div>
+        
+        <!-- BARRA DE BÚSQUEDA CORREGIDA -->
+        <div class="search-bar" style="background: var(--bg-2); padding: 15px; border-radius: 12px; border: 1px solid var(--line);">
+            <form th:action="@{/inscripcion/listainscripcion}" method="GET" style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap; width: 100%;">
+                
+                <div class="search-box" style="flex: 2; min-width: 250px;">
+                    <input type="text" name="buscar" th:value="${buscar}" placeholder="Buscar por evento, alumno o matrícula...">
+                    <button type="submit" class="search-btn">⌕</button>
+                </div>
+                
+                <div th:if="${esAdmin}" style="flex: 1; min-width: 200px;">
+                    <input type="text" name="organizadorBuscar" th:value="${organizadorBuscar}" 
+                           placeholder="Filtrar por Organizador/Docente..." 
+                           style="width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: 100px; outline: none; font-family: var(--font-body);">
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 5px;">
+                    <label style="font-size: 12px; color: var(--ink-3); font-family: var(--font-mono);">Desde:</label>
+                    <input type="date" name="fechaInicio" th:value="${fechaInicio}" style="padding: 10px; border: 1px solid var(--line); border-radius: 12px; font-family: var(--font-body);">
+                </div>
+                
+                <div style="display: flex; align-items: center; gap: 5px;">
+                    <label style="font-size: 12px; color: var(--ink-3); font-family: var(--font-mono);">Hasta:</label>
+                    <input type="date" name="fechaFin" th:value="${fechaFin}" style="padding: 10px; border: 1px solid var(--line); border-radius: 12px; font-family: var(--font-body);">
+                </div>
+
+                <a th:href="@{/inscripcion/listainscripcion}" class="btn btn-ghost">Limpiar</a>
+            </form>
+        </div>
+
+        <h2 class="section-title">📅 Próximos Eventos (Modificables)</h2>
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>EVENTO</th>
+                            <th th:if="${esAdmin or esStaff}">ESTUDIANTE / INVITADO</th>
+                            <th>FECHA INSCRIPCIÓN</th>
+                            <th>ESTADO</th>
+                            <th class="actions">ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="i, iterStat : ${listaInscripcionFuturas}">
+                            <td><strong th:text="${iterStat.count}"></strong></td>
+                            <td th:text="${i.evento != null ? i.evento.titulo : 'N/A'}"></td>
+                            <td th:if="${esAdmin or esStaff}"
+                                th:text="${i.estudiante != null ? i.estudiante.nombre + ' ' + i.estudiante.apellidos : 'N/A'}"></td>
+                            <td th:text="${i.fechaInscripcion != null ? #temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}"></td>
+                            
+                            <td>
+                                <span class="chip" 
+                                      th:classappend="${i.estado == 'INSCRITO' ? ' chip-money' : 
+                                                      (i.estado == 'PENDIENTE' ? ' chip-puesto' : 
+                                                      (i.estado == 'RECHAZADO' ? ' chip-danger' : ' chip-code'))}"
+                                      th:text="${i.estado}"></span>
+                            </td>
+                            
+                            <td class="actions"> 
+                                <div th:if="${esStaff and i.estado == 'PENDIENTE'}" style="display: flex; gap: 5px; justify-content: flex-end;">
+                                    <a th:href="@{/inscripcion/aprobar/{id}(id=${i.id})}" 
+                                       class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; background: #10b981; border-color: #10b981;">
+                                       Aprobar
+                                    </a>
+                                    <a th:href="@{/inscripcion/rechazar/{id}(id=${i.id})}" 
+                                       class="btn btn-danger" style="padding: 5px 10px; font-size: 12px;"
+                                       onclick="return confirm('¿Rechazar solicitud?');">
+                                       Rechazar
+                                    </a>
+                                </div>
+
+                                <div th:if="${i.estado == 'INSCRITO' or i.estado == 'EN_LISTA_ESPERA'}" style="display: flex; gap: 5px; justify-content: flex-end;">
+                                    <a th:href="@{/qr/generar/{id}(id=${i.id})}" 
+                                       class="btn btn-view" 
+                                       th:if="${i.estado == 'INSCRITO'}">Generar QR</a>
+                                    
+                                    <a th:href="@{/inscripcion/eliminar/{id}(id=${i.id})}" 
+                                       class="btn btn-danger" 
+                                       onclick="return confirm('¿Estás seguro de que deseas cancelar esta inscripción? Se borrará permanentemente.');">
+                                       Cancelar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(listaInscripcionFuturas)}">
+                            <td th:attr="colspan=${esAdmin or esStaff ? 6 : 5}" style="text-align: center; padding: 20px; color: var(--ink-3);">
+                                No hay inscripciones a eventos futuros.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <h2 class="section-title">⏱️ Historial de Eventos Pasados (Solo lectura)</h2>
+        <div class="card" style="opacity: 0.9;">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>EVENTO</th>
+                            <th th:if="${esAdmin or esStaff}">ESTUDIANTE / INVITADO</th>
+                            <th>FECHA INSCRIPCIÓN</th>
+                            <th>RESULTADO FINAL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="i, iterStat : ${listaInscripcionPasadas}">
+                            <td><strong th:text="${iterStat.count}"></strong></td>
+                            <td th:text="${i.evento != null ? i.evento.titulo : 'N/A'}"></td>
+                            <td th:if="${esAdmin or esStaff}"
+                                th:text="${i.estudiante != null ? i.estudiante.nombre + ' ' + i.estudiante.apellidos : 'N/A'}"></td>
+                            <td th:text="${i.fechaInscripcion != null ? #temporals.format(i.fechaInscripcion, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}"></td>
+                            
+                            <td>
+                                <span th:if="${i.estado == 'INSCRITO'}">
+                                    <span th:if="${inscripcionesConAsistencia.contains(i.id)}" class="chip chip-money">
+                                        ASISTIÓ
+                                    </span>
+                                    <span th:unless="${inscripcionesConAsistencia.contains(i.id)}" class="chip chip-danger">
+                                        NO ASISTIÓ
+                                    </span>
+                                </span>
+                                
+                                <span th:unless="${i.estado == 'INSCRITO'}" class="chip chip-code" th:text="${i.estado}"></span>
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(listaInscripcionPasadas)}">
+                            <td th:attr="colspan=${esAdmin or esStaff ? 5 : 4}" style="text-align: center; padding: 20px; color: var(--ink-3);">
+                                No hay historial de eventos pasados.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

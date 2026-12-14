@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Nueva Inscripción</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <!-- TÍTULOS DINÁMICOS SEGÚN EL ROL -->
+            <div th:if="${esStaff}">
+                <h1>Registro de <span class="grd">Nueva Inscripción</span></h1>
+                <p>Escribe el nombre del evento o del alumno para buscarlo</p>
+            </div>
+            <div th:if="${!esStaff}">
+                <h1 th:text="${usuarioActual.tipoUsuario == 'INVITADO' ? 'Solicitar Inscripción a Evento' : 'Inscribirme a un Evento'}"></h1>
+                <p th:text="${usuarioActual.tipoUsuario == 'INVITADO' ? 'Tu solicitud será revisada por el organizador del evento' : 'Selecciona el evento al que deseas registrarte'}"></p>
+            </div>
+        </div>
+
+        <div th:if="${error != null}" class="alert-error" th:text="${error}" role="alert" style="margin-bottom: 20px;"></div>
+
+        <div class="form-card">
+            <form id="formInscripcion" th:action="@{/inscripcion/guardar}" method="POST">
+                <div class="form-grid">
+                    
+                    <!-- CASO A: Evento preseleccionado (estudiante/invitado llegó desde el inicio) -->
+                    <div class="form-field" th:if="${eventoPreseleccionado != null and !esStaff}">
+                        <label>Evento seleccionado</label>
+                        <div style="padding: 14px 16px; border-radius: 10px;
+                                    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+                                    border: 2px solid #0d2b5e;">
+                            <strong style="color: #0d2b5e; font-size: 15px;"
+                                    th:text="${eventoPreseleccionado.titulo}"></strong>
+                            <div style="font-size: 12px; color: #475569; margin-top: 6px;"
+                                 th:text="'📅 ' + ${#temporals.format(eventoPreseleccionado.fechaInicio, 'dd/MM/yyyy')}
+                                        + ' al ' + ${#temporals.format(eventoPreseleccionado.fechaFin, 'dd/MM/yyyy')}"></div>
+                            <div style="font-size: 12px; color: #475569; margin-top: 4px;"
+                                 th:text="'📍 ' + ${eventoPreseleccionado.espacio != null
+                                                    ? eventoPreseleccionado.espacio.nombre : 'Por definir'}"></div>
+                        </div>
+                        <input type="hidden" id="eventoId" name="eventoId"
+                               th:value="${eventoPreseleccionado.id}">
+                        <a th:href="@{/}" style="font-size: 11px; color: #64748b;
+                                                  margin-top: 6px; text-decoration: underline;">
+                            ← Cambiar evento
+                        </a>
+                    </div>
+
+                    <!-- CASO B: Buscador normal (staff o sin preselección) -->
+                    <div class="form-field" th:if="${eventoPreseleccionado == null or esStaff}">
+                        <label for="eventoInput">Buscar Evento</label>
+                        <input type="text" id="eventoInput" list="listaEventos" placeholder="Escribe el nombre del evento..." required autocomplete="off">
+                        
+                        <datalist id="listaEventos">
+                            <option th:each="e : ${eventos}" 
+                                    th:value="${e.titulo + ' (Cupo: ' + e.cupoMaximo + ')'}" 
+                                    th:attr="data-id=${e.id}"></option>
+                        </datalist>
+                        
+                        <input type="hidden" id="eventoId" name="eventoId">
+                    </div>
+
+                    <!-- SOLO STAFF: BUSCADOR DE ESTUDIANTES / INVITADOS -->
+                    <div class="form-field" th:if="${esStaff}">
+                        <label for="estudianteInput">Buscar Estudiante / Invitado</label>
+                        <input type="text" id="estudianteInput" list="listaEstudiantes" placeholder="Escribe el nombre..." required autocomplete="off">
+                        
+                        <datalist id="listaEstudiantes">
+                            <option th:each="u : ${estudiantes}" 
+                                    th:value="${u.nombre + ' ' + u.apellidos + ' (' + u.numeroControlOrfc + ')'}" 
+                                    th:attr="data-id=${u.id}"></option>
+                        </datalist>
+                        
+                        <input type="hidden" id="estudianteId" name="estudianteId">
+                        <small style="color: #888; font-size: 12px; margin-top: 5px; display: block;">
+                            * Si un alumno ya está inscrito, el sistema no le permitirá duplicar su registro.
+                        </small>
+                    </div>
+
+                    <!-- SOLO NO-STAFF: DATOS PROPIOS (Blindado) -->
+                    <div class="form-field" th:if="${!esStaff and usuarioActual != null}">
+                        <label>Usuario a inscribir</label>
+                        <div style="padding: 12px 14px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;">
+                            <strong th:text="${usuarioActual.nombre + ' ' + usuarioActual.apellidos}"></strong>
+                            <div style="font-size: 12px; color: #64748b; margin-top: 4px;"
+                                 th:text="${usuarioActual.numeroControlOrfc != null ? 'Matrícula: ' + usuarioActual.numeroControlOrfc : 'Usuario: ' + usuarioActual.username}"></div>
+                            <div style="font-size: 12px; color: #ec4899; margin-top: 4px; font-weight: bold;"
+                                 th:text="'Rol: ' + ${usuarioActual.tipoUsuario}"></div>
+                        </div>
+                        <!-- El ID está oculto y es el del usuario logueado. Si lo manipulan, el backend lo ignora. -->
+                        <input type="hidden" id="estudianteIdMixto" name="estudianteId" th:value="${usuarioActual.id}">
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/inscripcion/listainscripcion}" class="btn btn-ghost">Cancelar</a>
+                    <!-- BOTÓN DINÁMICO SEGÚN EL ROL -->
+                    <button type="submit" class="btn btn-primary"
+                            th:text="${esStaff ? 'Inscribir Estudiante' : (usuarioActual.tipoUsuario == 'INVITADO' ? 'Enviar Solicitud de Inscripción' : 'Confirmar Inscripción')}"></button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+
+    <script th:inline="javascript">
+        const esStaff = /*[[${esStaff}]]*/ false;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const eventoInput = document.getElementById('eventoInput');
+            const eventoIdInput = document.getElementById('eventoId');
+            const listaEventos = document.getElementById('listaEventos');
+
+            // Solo si existe el buscador de eventos (Caso B)
+            if (eventoInput && listaEventos) {
+                eventoInput.addEventListener('input', function() {
+                    const valor = this.value;
+                    let idEncontrado = "";
+
+                    for (let option of listaEventos.options) {
+                        if (option.value === valor) {
+                            idEncontrado = option.getAttribute('data-id');
+                            break;
+                        }
+                    }
+                    eventoIdInput.value = idEncontrado;
+                });
+            }
+
+            if (esStaff) {
+                const estudianteInput = document.getElementById('estudianteInput');
+                const estudianteIdInput = document.getElementById('estudianteId');
+                const listaEstudiantes = document.getElementById('listaEstudiantes');
+
+                if (estudianteInput && listaEstudiantes) {
+                    estudianteInput.addEventListener('input', function() {
+                        const valor = this.value;
+                        let idEncontrado = "";
+
+                        for (let option of listaEstudiantes.options) {
+                            if (option.value === valor) {
+                                idEncontrado = option.getAttribute('data-id');
+                                break;
+                            }
+                        }
+                        estudianteIdInput.value = idEncontrado;
+                    });
+                }
+            }
+            
+            document.getElementById('formInscripcion').addEventListener('submit', function(e) {
+                if (!eventoIdInput.value) {
+                    e.preventDefault();
+                    alert("Por favor, selecciona un evento válido de la lista.");
+                    return;
+                }
+
+                if (esStaff) {
+                    const estId = document.getElementById('estudianteId').value;
+                    if (!estId) {
+                        e.preventDefault();
+                        alert("Por favor, selecciona un estudiante válido de la lista.");
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

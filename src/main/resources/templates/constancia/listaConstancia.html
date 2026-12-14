@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Constancias</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Lista de <span class="grd">Constancias</span></h1>
+                <p>Documentos generados para asistentes</p>
+            </div>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+        <div th:if="${error != null}" class="alert-error" th:text="${error}" role="alert"></div>
+
+        <!-- 👇 FORMULARIO SOLO PARA EL ADMINISTRADOR 👇 -->
+        <div class="form-card" style="margin-bottom: 24px;" sec:authorize="hasAuthority('ROLE_ADMINISTRADOR')">
+            <h2 style="margin-bottom: 16px; font-size: 18px;">Generar Nueva Constancia (Caso Especial)</h2>
+            <form th:action="@{/constancia/generar}" method="POST" id="formConstancia">
+                <div class="form-grid">
+                    
+                    <!-- BUSCADOR DE EVENTOS -->
+                    <div class="form-field">
+                        <label for="eventoInput">Buscar Evento</label>
+                        <input type="text" id="eventoInput" list="listaEventos" placeholder="Escribe el nombre del evento..." required autocomplete="off">
+                        <datalist id="listaEventos">
+                            <option th:each="e : ${eventos}" 
+                                    th:value="${e.titulo}" 
+                                    th:attr="data-id=${e.id}"></option>
+                        </datalist>
+                        <input type="hidden" id="eventoId" name="eventoId">
+                    </div>
+
+                    <!-- BUSCADOR DE ESTUDIANTES -->
+                    <div class="form-field">
+                        <label for="estudianteInput">Buscar Estudiante</label>
+                        <input type="text" id="estudianteInput" list="listaEstudiantes" placeholder="Escribe el nombre del estudiante..." required autocomplete="off">
+                        <datalist id="listaEstudiantes">
+                            <option th:each="u : ${estudiantes}" 
+                                    th:if="${u.tipoUsuario == 'ESTUDIANTE'}"
+                                    th:value="${u.nombre + ' ' + u.apellidos + ' (' + u.numeroControlOrfc + ')'}" 
+                                    th:attr="data-id=${u.id}"></option>
+                        </datalist>
+                        <input type="hidden" id="estudianteId" name="estudianteId">
+                    </div>
+
+                </div>
+                <div class="form-actions" style="border-top: none; padding-top: 10px; margin-top: 10px;">
+                    <button type="submit" class="btn btn-primary">Generar Constancia Manual</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Tabla de Constancias Generadas -->
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>FOLIO</th>
+                            <th>ESTUDIANTE</th>
+                            <th>EVENTO</th>
+                            <th>FECHA EMISIÓN</th>
+                            <th>PLANTILLA</th>
+                            <th>ESTATUS</th>
+                            <th class="actions">ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="c : ${listaConstancia}">
+                            <td><strong th:text="${c.id}"></strong></td>
+                            <td><span class="chip chip-code" th:text="${c.folioUnico}"></span></td>
+                            <td th:text="${c.estudiante != null ? c.estudiante.nombre + ' ' + c.estudiante.apellidos : 'N/A'}"></td>
+                            <td th:text="${c.evento != null ? c.evento.titulo : 'N/A'}"></td>
+                            <td th:text="${#temporals.format(c.fechaEmision, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${c.plantillaUsada}"></td>
+                            <td>
+                                <span class="chip" th:classappend="${c.estatus == 1 ? ' chip-money' : ' chip-code'}" 
+                                      th:text="${c.estatus == 1 ? 'ACTIVO' : 'INACTIVO'}"></span>
+                            </td>
+                            <td class="actions"> 
+                                <a th:if="${c.urlDocumentoPDF != null}" 
+                                   th:href="@{${c.urlDocumentoPDF}}" 
+                                   target="_blank" 
+                                   class="btn btn-view">Ver PDF</a>
+                                
+                                <a sec:authorize="hasAnyAuthority('ROLE_ADMINISTRADOR', 'ROLE_ORGANIZADOR')"
+                                   th:href="@{/constancia/eliminar/{id}(id=${c.id})}" 
+                                   class="btn btn-danger" 
+                                   onclick="return confirm('¿Eliminar?');">Eliminar</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const eventoInput = document.getElementById('eventoInput');
+            if(eventoInput) {
+                const eventoIdInput = document.getElementById('eventoId');
+                const listaEventos = document.getElementById('listaEventos');
+
+                eventoInput.addEventListener('input', function() {
+                    const valor = this.value;
+                    let idEncontrado = "";
+                    for (let option of listaEventos.options) {
+                        if (option.value === valor) {
+                            idEncontrado = option.getAttribute('data-id');
+                            break;
+                        }
+                    }
+                    eventoIdInput.value = idEncontrado;
+                });
+
+                const estudianteInput = document.getElementById('estudianteInput');
+                const estudianteIdInput = document.getElementById('estudianteId');
+                const listaEstudiantes = document.getElementById('listaEstudiantes');
+
+                estudianteInput.addEventListener('input', function() {
+                    const valor = this.value;
+                    let idEncontrado = "";
+                    for (let option of listaEstudiantes.options) {
+                        if (option.value === valor) {
+                            idEncontrado = option.getAttribute('data-id');
+                            break;
+                        }
+                    }
+                    estudianteIdInput.value = idEncontrado;
+                });
+
+                document.getElementById('formConstancia').addEventListener('submit', function(e) {
+                    if(!eventoIdInput.value || !estudianteIdInput.value) {
+                        e.preventDefault();
+                        alert("Por favor, selecciona un evento y un estudiante válidos de la lista de sugerencias.");
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

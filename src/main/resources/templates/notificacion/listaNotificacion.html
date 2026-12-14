@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Notificaciones</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1 th:if="${!esAdmin}">Mis <span class="grd">Notificaciones</span></h1>
+                <h1 th:if="${esAdmin}">Historial de <span class="grd">Notificaciones Enviadas</span></h1>
+                <p th:if="${!esAdmin}">Tus alertas de cambios y cancelaciones</p>
+                <p th:if="${esAdmin}">Auditoría de mensajes enviados a los usuarios</p>
+            </div>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}"></div>
+        
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>FECHA</th>
+                            <th th:if="${esAdmin}">DESTINATARIO</th>
+                            <th>TÍTULO</th>
+                            <th>MENSAJE</th>
+                            <th>ESTADO</th>
+                            <th th:if="${!esAdmin}" class="actions">ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="n : ${listaNotificacion}">
+                            <td th:text="${n.fechaEnvio != null ? #temporals.format(n.fechaEnvio, 'dd/MM/yyyy HH:mm') : 'Sin fecha'}"></td>
+                            
+                            <td th:if="${esAdmin}"
+                                th:text="${n.usuario != null ? n.usuario.nombre + ' ' + n.usuario.apellidos : 'N/A'}"></td>
+                            
+                            <td>
+                                <strong th:text="${n.titulo}" 
+                                        th:style="${!esAdmin and n.leido == false ? 'color: #0d2b5e; font-weight: 700;' : 'color: #333;'}"></strong>
+                            </td>
+                            
+                            <td th:text="${n.mensaje}" style="max-width: 300px; white-space: normal;"></td>
+                            
+                            <td>
+                                <span class="chip" 
+                                      th:classappend="${n.leido == true ? ' chip-money' : ' chip-code'}" 
+                                      th:text="${n.leido == true ? 'LEÍDO' : 'NO LEÍDO'}"></span>
+                            </td>
+                            
+                            <td th:if="${!esAdmin}" class="actions">
+                                <a th:if="${n.leido == false}" 
+                                   th:href="@{/notificacion/marcarleida/{id}(id=${n.id})}" 
+                                   class="btn btn-primary btn-sm">Marcar Leída</a>
+                            </td>
+                        </tr>
+                        
+                        <tr th:if="${#lists.isEmpty(listaNotificacion)}">
+                            <td th:attr="colspan=${esAdmin ? 5 : 5}" style="text-align: center; padding: 20px; color: #888;">
+                                No hay notificaciones registradas.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

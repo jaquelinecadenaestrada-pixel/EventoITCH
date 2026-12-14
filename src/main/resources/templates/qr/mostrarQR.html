@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Código QR Generado</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    <div class="page-wrap">
+        <div class="page-head" style="justify-content: center; text-align: center;">
+            <div>
+                <h1>Tu Código <span class="grd">QR</span></h1>
+                <p>Presenta este código al ingresar al evento</p>
+            </div>
+        </div>
+
+        <div class="detail-card" style="max-width: 500px; margin: 0 auto; text-align: center;">
+            <!-- La imagen se genera en Base64 desde el servicio -->
+            <img th:src="${codigoQR.qrImagenBase64Url}" alt="Código QR" 
+                 style="width: 250px; height: 250px; margin-bottom: 20px; border: 4px solid var(--primary); border-radius: 12px; padding: 10px; background: white;">
+            
+            <ul class="detail-list">
+                <li><span class="lbl">Evento</span><span class="val" th:text="${codigoQR.inscripcion.evento.titulo}"></span></li>
+                <li><span class="lbl">Estudiante</span><span class="val" th:text="${codigoQR.inscripcion.estudiante.nombre + ' ' + codigoQR.inscripcion.estudiante.apellidos}"></span></li>
+                <!-- Este hash es el que se ingresa en la vista de validar -->
+                <li><span class="lbl">Hash de Validación</span><span class="val" style="font-size: 10px;" th:text="${codigoQR.codigoHash}"></span></li>
+                <li><span class="lbl">Expira</span><span class="val" th:text="${#temporals.format(codigoQR.fechaExpiracion, 'dd/MM/yyyy HH:mm')}"></span></li>
+            </ul>
+
+            <div style="margin-top: 24px;">
+                <a th:href="@{/inscripcion/listainscripcion}" class="btn btn-ghost">Regresar</a>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar Asistencia</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <h1>Registrar <span class="grd">Asistencia</span></h1>
+            <p>El registro normal solo funciona 30 minutos antes del inicio. El Admin puede forzar.</p>
+        </div>
+
+        <div class="form-card">
+            <!-- Formulario para Registro Normal -->
+            <form th:action="@{/asistencia/registrar-manual}" method="POST" style="margin-bottom: 30px;">
+                <div class="form-grid">
+                    <div class="form-field full">
+                        <label for="inscripcionId">Selecciona la Inscripción</label>
+                        <select id="inscripcionId" name="inscripcionId" required>
+                            <option value="">Selecciona una inscripción</option>
+                            <option th:each="i : ${inscripciones}" 
+                                    th:if="${i.estado == 'INSCRITO'}"
+                                    th:value="${i.id}" 
+                                    th:text="${i.estudiante.nombre + ' ' + i.estudiante.apellidos + ' -> ' + i.evento.titulo}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <a th:href="@{/asistencia/listaasistencia}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Registrar Manual (Respetar Horario)</button>
+                </div>
+            </form>
+
+            <!-- Formulario para Forzar (Solo Admin) -->
+            <div sec:authorize="hasAuthority('ROLE_ADMINISTRADOR')">
+                <h3 style="color: #ec4899; margin-top: 20px;">Opciones de Administrador</h3>
+                <p style="font-size: 13px; color: #64748b; margin-bottom: 15px;">Permite registrar asistencia incluso si el evento aún no ha comenzado o ya finalizó.</p>
+                
+                <form th:action="@{/asistencia/forzar}" method="POST">
+                    <div class="form-grid">
+                        <div class="form-field full">
+                            <label for="inscripcionIdForzar">Selecciona la Inscripción a Forzar</label>
+                            <select id="inscripcionIdForzar" name="inscripcionId" required>
+                                <option value="">Selecciona una inscripción</option>
+                                <option th:each="i : ${inscripciones}" 
+                                        th:if="${i.estado == 'INSCRITO'}"
+                                        th:value="${i.id}" 
+                                        th:text="${i.estudiante.nombre + ' ' + i.estudiante.apellidos + ' -> ' + i.evento.titulo}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-danger">Forzar Asistencia (Sin Validar Horario)</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

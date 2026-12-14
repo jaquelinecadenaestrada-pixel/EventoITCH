@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Módulo de Reportes</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Estilos extra para la tabla de resultados en vivo */
+        .resultado-tabla { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .resultado-tabla th, .resultado-tabla td { padding: 10px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        .resultado-tabla th { background: #f8fafc; font-weight: bold; color: #0d2b5e; }
+    </style>
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Módulo de <span class="grd">Reportes</span></h1>
+                <p>Visualización de estadísticas en tiempo real</p>
+            </div>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}"></div>
+
+        <!-- PANEL DE CONTROL -->
+        <div class="form-card" style="margin-bottom: 24px; background: #f8fafc; border-left: 4px solid #0d2b5e;">
+            <div class="form-grid">
+                <div class="form-field">
+                    <label>Tipo de Gráfica:</label>
+                    <select id="selectTipoGrafica" class="form-control">
+                        <option value="asistencia">Asistencia (Inscritos vs Asistentes)</option>
+                        <option value="categorias">Eventos por Categoría</option>
+                    </select>
+                </div>
+
+                <div class="form-field" id="divSelectEvento">
+                    <label>Filtrar por Evento:</label>
+                    <select id="selectEvento" class="form-control">
+                        <option value="">Todos los eventos (Global)</option>
+                        <option th:each="e : ${eventos}" th:value="${e.id}" th:text="${e.titulo}"></option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- RESULTADOS EN PANTALLA (Gráfica + Tabla) -->
+        <div class="card" style="margin-bottom: 24px; padding: 20px;">
+            <h3 style="margin-bottom: 15px; text-align: center;" id="tituloGrafica">Cargando gráfica...</h3>
+            
+            <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;">
+                
+                <!-- Gráfica (Izquierda) -->
+                <div style="flex: 1; min-width: 300px; max-width: 500px; height: 300px; position: relative;">
+                    <canvas id="graficaReporte"></canvas>
+                </div>
+
+                <!-- Tabla de Resultados (Derecha - Lo que pedía el pizarrón) -->
+                <div style="flex: 1; min-width: 300px;">
+                    <table class="resultado-tabla">
+                        <thead>
+                            <tr>
+                                <th>Concepto / Categoría</th>
+                                <th>Cantidad</th>
+                                <th>Porcentaje</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaResultados">
+                            <!-- Aquí JavaScript inyectará las filas -->
+                            <tr><td colspan="3" style="text-align:center;">Cargando datos...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <div style="margin-top: 25px; text-align: center;">
+                <button onclick="visualizarPdf()" class="btn btn-primary" style="padding: 12px 24px; font-size: 16px;">
+                    👁️ Ver PDF (Incrustado) con estos Datos
+                </button>
+            </div>
+        </div>
+
+        <!-- HISTORIAL -->
+        <h3 style="margin-top: 40px; margin-bottom: 15px;">Historial de Reportes Guardados</h3>
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>TIPO</th>
+                            <th>FECHA</th>
+                            <th>RESUMEN</th>
+                            <th class="actions">ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="r : ${listaReporte}">
+                            <td><strong th:text="${r.id}"></strong></td>
+                            <td><span class="chip" th:text="${r.tipoReporte}"></span></td>
+                            <td th:text="${#temporals.format(r.fechaGeneracion, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td th:text="${r.datosResumen}" style="white-space: pre-wrap; max-width: 300px; font-size: 12px;"></td>
+                            <td class="actions">
+                                <a th:href="@{/reporte/ver-pdf/{id}(id=${r.id})}" target="_blank" class="btn btn-view" style="margin-right: 5px;">
+                                   Ver PDF
+                                </a>
+                                <a th:href="@{/reporte/eliminar/{id}(id=${r.id})}" class="btn btn-danger" onclick="return confirm('¿Desactivar?');">
+                                   Eliminar
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+
+    <!-- LÓGICA JAVASCRIPT -->
+    <script>
+        let chartInstance = null;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const ctx = document.getElementById('graficaReporte').getContext('2d');
+            chartInstance = new Chart(ctx, {
+                type: 'bar', 
+                data: { labels: [], datasets: [] },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            actualizarGrafica();
+
+            document.getElementById('selectTipoGrafica').addEventListener('change', function() {
+                const tipo = this.value;
+                document.getElementById('divSelectEvento').style.display = (tipo === 'asistencia') ? 'block' : 'none';
+                actualizarGrafica();
+            });
+
+            document.getElementById('selectEvento').addEventListener('change', actualizarGrafica);
+        });
+
+        function actualizarGrafica() {
+            const tipo = document.getElementById('selectTipoGrafica').value;
+            const eventoId = document.getElementById('selectEvento').value;
+            const titulo = document.getElementById('tituloGrafica');
+            const tbody = document.getElementById('tablaResultados');
+
+            titulo.innerText = "Cargando datos...";
+            tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;">Calculando...</td></tr>';
+
+            fetch(`/reporte/datos-grafica?tipo=${tipo}&eventoId=${eventoId}`)
+                .then(response => response.json())
+                .then(data => {
+                    const labels = Object.keys(data);
+                    const valores = Object.values(data);
+                    
+                    // Calcular Total y armar la tabla en pantalla (Pizarrón)
+                    let total = 0;
+                    valores.forEach(v => total += v);
+
+                    let htmlTabla = '';
+                    
+                    if (tipo === 'asistencia') {
+                        chartInstance.config.type = 'bar';
+                        titulo.innerText = eventoId ? "Asistencia del Evento Seleccionado" : "Asistencia Global";
+                        
+                        chartInstance.data.labels = labels;
+                        chartInstance.data.datasets = [{
+                            label: 'Cantidad',
+                            data: valores,
+                            backgroundColor: ['rgba(54, 162, 235, 0.7)', 'rgba(75, 192, 192, 0.7)'],
+                            borderWidth: 1
+                        }];
+                        chartInstance.options.indexAxis = 'x';
+
+                        labels.forEach((label, index) => {
+                            let cantidad = valores[index];
+                            let porc = total > 0 ? ((cantidad * 100) / total).toFixed(1) : 0;
+                            htmlTabla += `<tr><td>${label}</td><td>${cantidad}</td><td>${porc} %</td></tr>`;
+                        });
+
+                    } else if (tipo === 'categorias') {
+                        chartInstance.config.type = 'doughnut';
+                        titulo.innerText = "Distribución de Eventos por Categoría";
+                        
+                        chartInstance.data.labels = labels;
+                        chartInstance.data.datasets = [{
+                            label: 'Eventos',
+                            data: valores,
+                            backgroundColor: ['#0d2b5e', '#ec4899', '#a78bfa', '#3b82f6', '#10b981'],
+                            borderWidth: 1
+                        }];
+
+                        labels.forEach((label, index) => {
+                            let cantidad = valores[index];
+                            let porc = total > 0 ? ((cantidad * 100) / total).toFixed(1) : 0;
+                            htmlTabla += `<tr><td>${label}</td><td>${cantidad}</td><td>${porc} %</td></tr>`;
+                        });
+                    }
+
+                    // Fila de Total
+                    htmlTabla += `<tr style="font-weight: bold; background: #f1f5f9;">
+                                    <td>TOTAL</td>
+                                    <td>${total}</td>
+                                    <td>100 %</td>
+                                  </tr>`;
+
+                    tbody.innerHTML = htmlTabla;
+                    chartInstance.update();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    titulo.innerText = "Error al cargar datos";
+                });
+        }
+
+        function visualizarPdf() {
+            if (!chartInstance) return;
+
+            const eventoId = document.getElementById('selectEvento').value;
+            const tipo = document.getElementById('selectTipoGrafica').value;
+            const imagenBase64 = chartInstance.toBase64Image();
+
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/reporte/generar-pdf-con-grafica';
+            form.target = '_blank'; // Lo abre incrustado en nueva pestaña
+
+            const inputTipo = document.createElement('input');
+            inputTipo.type = 'hidden';
+            inputTipo.name = 'tipoReporte';
+            inputTipo.value = tipo;
+            form.appendChild(inputTipo);
+
+            const inputId = document.createElement('input');
+            inputId.type = 'hidden';
+            inputId.name = 'eventoId';
+            inputId.value = eventoId;
+            form.appendChild(inputId);
+
+            const inputImagen = document.createElement('input');
+            inputImagen.type = 'hidden';
+            inputImagen.name = 'imagenGrafica';
+            inputImagen.value = imagenBase64;
+            form.appendChild(inputImagen);
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
+    </script>
+</body>
+</html>

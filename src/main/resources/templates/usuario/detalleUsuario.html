@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalle del Usuario</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="fragments/header :: menu"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Detalle del <span class="grd">Usuario</span></h1>
+            </div>
+            <a th:href="@{/usuario/listausuario}" class="btn btn-ghost">← Regresar</a>
+        </div>
+
+        <div class="detail-card">
+            <ul class="detail-list">
+                <li><span class="lbl">ID</span><span class="val" th:text="${usuario.id}"></span></li>
+                <li><span class="lbl">Nombre</span><span class="val" th:text="${usuario.nombre + ' ' + usuario.apellidos}"></span></li>
+                <li><span class="lbl">Núm. Control / RFC</span><span class="val" th:text="${usuario.numeroControlOrfc}"></span></li>
+                <li><span class="lbl">Email</span><span class="val" th:text="${usuario.email}"></span></li>
+                <li><span class="lbl">Teléfono</span><span class="val" th:text="${usuario.telefono}"></span></li>
+                <li><span class="lbl">Tipo</span><span class="val" th:text="${usuario.tipoUsuario}"></span></li>
+            </ul>
+        </div>
+    </div>
+
+    <div th:replace="fragments/footer :: pie"></div>
+</body>
+</html>

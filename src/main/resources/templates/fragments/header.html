@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <th:block th:fragment="menu">
+        <header class="top-header">
+            <div class="top-header-inner">
+                <a th:href="@{/}" class="brand">
+                    <div class="logo"></div>
+                    EventoITCH<span class="slash">/</span>App
+                </a>
+                
+                <nav class="top-nav" id="mainNav">
+                    <a th:href="@{/}" data-path="/">Inicio</a>
+                    <a th:href="@{/evento/listaevento}" data-path="/evento">Eventos</a>
+                    <a th:href="@{/agenda/listaagenda}" data-path="/agenda">Agenda</a>
+                    <a th:href="@{/espacio/listaespacio}" data-path="/espacio">Espacios</a>
+                    <a th:href="@{/categoria/listacategoria}" data-path="/categoria">Categorías</a>
+                    <a th:href="@{/usuario/listausuario}" data-path="/usuario">Usuarios</a>
+                    <a th:href="@{/inscripcion/listainscripcion}" data-path="/inscripcion">Inscripciones</a>
+                    <a th:href="@{/qr/validar}" data-path="/qr">Validar QR</a>
+                    <a th:href="@{/asistencia/listaasistencia}" data-path="/asistencia">Asistencia</a>
+                    <a th:href="@{/constancia/listaconstancia}" data-path="/constancia">Constancias</a>
+                    <a th:href="@{/notificacion/listanotificacion}" data-path="/notificacion">Notificaciones</a>
+                    <a th:href="@{/reporte/listareporte}" data-path="/reporte">Reportes</a>
+                    <a th:href="@{/clima/listaclima}" data-path="/clima">Clima</a>
+                </nav>
+
+                <div class="header-user">
+                    <div sec:authorize="!isAuthenticated()">
+                        <a th:href="@{/login}" class="btn btn-primary btn-sm">Ingresar</a>
+                    </div>
+
+                    <div sec:authorize="isAuthenticated()" class="header-user">
+                        <!-- 👇 CORREGIDO: Ahora solo muestra el username y el rol 👇 -->
+                        <span class="user-pill" title="Sesión activa">
+                            <span th:text="${usuarioLogueado != null ? usuarioLogueado.username : 'Usuario'}">Usuario</span>
+                            <span style="color: #a1a1aa; margin: 0 4px; font-weight: 300;">|</span>
+                            <span style="font-weight: 700; color: var(--pink); font-size: 10px; text-transform: uppercase;" 
+                                  th:text="${usuarioLogueado != null ? usuarioLogueado.tipoUsuario : 'ROL'}">ROL</span>
+                        </span>
+                        <!-- 👆 FIN DE LA CORRECCIÓN 👆 -->
+
+                        <form th:action="@{/logout}" method="post" style="margin: 0;">
+                            <button type="submit" class="btn btn-ghost btn-sm" style="cursor: pointer; color: #e11d48; border-color: rgba(225,29,72,.3);">
+                                Salir
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <script>
+            (function () {
+                const path = window.location.pathname;
+                const links = document.querySelectorAll('#mainNav a');
+                links.forEach(link => {
+                    const target = link.getAttribute('data-path');
+                    if (target === '/' && path === '/') {
+                        link.classList.add('active');
+                    } else if (target !== '/' && path.startsWith(target)) {
+                        link.classList.add('active');
+                    }
+                });
+            })();
+        </script>
+    </th:block>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Asistencia</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Registro de <span class="grd">Asistencia</span></h1>
+                <p>Verificación de entrada de participantes (Válido 30 min antes del inicio y hasta el fin)</p>
+            </div>
+            <a th:href="@{/asistencia/registrar}" class="btn btn-primary">+ Registrar Asistencia</a>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}" role="alert"></div>
+        <div th:if="${error != null}" class="alert-error" th:text="${error}" role="alert"></div>
+        
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>EVENTO</th>
+                            <th>ESTUDIANTE</th>
+                            <th>FECHA/HORA ENTRADA</th>
+                            <th>MÉTODO</th>
+                            <th>ASISTIÓ</th>
+                            <th th:if="${esAdmin}" class="actions">FORZAR (ADMIN)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="a, iterStat : ${listaAsistencia}">
+                            <td><strong th:text="${iterStat.count}"></strong></td>
+                            <td th:text="${a.evento != null ? a.evento.titulo : 'N/A'}"></td>
+                            <td th:text="${a.estudiante != null ? a.estudiante.nombre + ' ' + a.estudiante.apellidos : 'N/A'}"></td>
+                            <td th:text="${a.fechaHoraEntrada != null ? #temporals.format(a.fechaHoraEntrada, 'dd/MM/yyyy HH:mm') : 'Sin registro'}"></td>
+                            <td><span class="chip chip-puesto" th:text="${a.metodoValidacion}"></span></td>
+                            <td><span class="chip" th:classappend="${a.asistio ? ' chip-money' : ' chip-code'}" th:text="${a.asistio ? 'SÍ' : 'NO'}"></span></td>
+                            
+                            <!-- 👇 SOLO PARA EL ADMIN: Forzar Asistencia Manual 👇 -->
+                            <td th:if="${esAdmin}" class="actions">
+                                <!-- Nota: Aquí necesitas tener un formulario para buscar la inscripción y forzar, 
+                                     pero lo ideal es que esto se maneje desde la pantalla de "Registrar Asistencia" -->
+                            </td>
+                        </tr>
+
+                        <tr th:if="${#lists.isEmpty(listaAsistencia)}">
+                            <td colspan="7" style="text-align: center; padding: 20px; color: #888;">
+                                No hay asistencias registradas.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validar QR</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+    <style>
+        .mobile-container { max-width: 400px; margin: 0 auto; padding: 20px; }
+        .big-alert { padding: 30px; border-radius: 20px; text-align: center; margin-bottom: 30px; animation: pop 0.5s ease; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .big-alert h2 { font-size: 26px; margin-bottom: 10px; }
+        .big-alert p { font-size: 16px; line-height: 1.5; }
+        .success { background: #dcfce7; border: 2px solid #16a34a; color: #166534; }
+        .error { background: #fee2e2; border: 2px solid #dc2626; color: #991b1b; }
+        
+        @keyframes pop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="mobile-container">
+            <div class="page-head" style="text-align: center; justify-content: center;">
+                <div>
+                    <h1>Escanear <span class="grd">QR</span></h1>
+                    <p>Ingresa el código del estudiante</p>
+                </div>
+            </div>
+
+            <!-- VISUALIZACIÓN GIGANTE -->
+            <div th:if="${msg != null}" class="big-alert success">
+                <h2>✅ ¡Asistencia Registrada!</h2>
+                <p th:text="${msg}"></p>
+            </div>
+
+            <div th:if="${error != null}" class="big-alert error">
+                <h2>❌ Error</h2>
+                <p th:text="${error}"></p>
+            </div>
+
+            <div class="form-card">
+                <!-- Si estás en asistencia, cambia /qr/procesar por /asistencia/procesar-qr -->
+                <form th:action="@{/qr/procesar}" method="POST">
+                    <div class="form-field">
+                        <label for="codigoHash" style="font-size: 14px; font-weight: bold;">Hash del Estudiante</label>
+                        <input type="text" id="codigoHash" name="codigoHash" placeholder="Pega el código aquí..." required autofocus
+                               style="font-size: 18px; padding: 15px; text-align: center; border: 2px solid #0d2b5e;">
+                    </div>
+                    <div class="form-actions" style="margin-top: 20px;">
+                        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 18px;">
+                            Validar y Registrar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

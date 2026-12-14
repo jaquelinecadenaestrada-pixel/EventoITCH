@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${evento.id != null ? 'Editar Evento' : 'Nuevo Evento'}">Evento</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <h1 th:text="${evento.id != null ? 'Editar Evento' : 'Registro de Nuevo Evento'}"></h1>
+        </div>
+
+        <div th:if="${errorGeneral != null}" class="alert-error" th:text="${errorGeneral}" style="margin-bottom: 20px; font-weight: bold;"></div>
+
+        <div class="form-card">
+            <form th:action="@{/evento/guardar}" method="POST" th:object="${evento}">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{estatus}">
+                
+                <div class="form-grid">
+                    <div class="form-field full">
+                        <label for="titulo">Título del Evento</label>
+                        <input type="text" id="titulo" th:field="*{titulo}" required>
+                    </div>
+                    <div class="form-field full">
+                        <label for="descripcion">Descripción</label>
+                        <textarea id="descripcion" th:field="*{descripcion}" required></textarea>
+                    </div>
+                    
+                    <div class="form-field">
+                        <label for="categoria">Categoría</label>
+                        <select id="categoria" th:field="*{categoria.id}" required>
+                            <option value="">Selecciona categoría</option>
+                            <option th:each="cat : ${categorias}" th:value="${cat.id}" th:text="${cat.nombre}"></option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="espacio">Espacio</label>
+                        <select id="espacio" th:field="*{espacio.id}" required>
+                            <option value="">Selecciona espacio</option>
+                            <option th:each="esp : ${espacios}" th:value="${esp.id}" th:text="${esp.nombre}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="fechaInicio">Fecha de Inicio</label>
+                        <input type="date" id="fechaInicio" th:field="*{fechaInicio}"
+                               th:attr="min=${evento.id == null ? #temporals.format(#temporals.createNow(), 'yyyy-MM-dd') : null}"
+                               required>
+                    </div>
+                    <div class="form-field">
+                        <label for="fechaFin">Fecha de Fin</label>
+                        <input type="date" id="fechaFin" th:field="*{fechaFin}"
+                               th:attr="min=${evento.id == null ? #temporals.format(#temporals.createNow(), 'yyyy-MM-dd') : null}"
+                               required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="horaInicio">Hora de Inicio (Cada día)</label>
+                        <input type="time" id="horaInicio" name="horaInicio" th:value="${horaInicio}" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="horaFin">Hora de Fin (Cada día)</label>
+                        <input type="time" id="horaFin" name="horaFin" th:value="${horaFin}" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="organizador">Organizador</label>
+                        <input type="text" id="organizador" th:field="*{organizador}" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="cupoMaximo">Cupo Máximo</label>
+                        <input type="number" id="cupoMaximo" th:field="*{cupoMaximo}" min="1" required>
+                    </div>
+                    <div class="form-field">
+                        <label for="esALAIreLibre">¿Es al aire libre?</label>
+                        <select id="esALAIreLibre" th:field="*{esALAIreLibre}">
+                            <option th:value="true">Sí</option>
+                            <option th:value="false">No</option>
+                        </select>
+                    </div>
+                    <div class="form-field">
+                        <label for="estado">Estado del Evento</label>
+                        <select id="estado" th:field="*{estado}">
+                            <option value="PROGRAMADO">PROGRAMADO</option>
+                            <option value="EN_RIESGO">EN_RIESGO</option>
+                            <option value="MANTENIDO">MANTENIDO</option>
+                            <option value="CANCELADO">CANCELADO</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 👇 CHECK DE EXCEPCIÓN (Solo visible para Admin) 👇 -->
+                    <div class="form-field full" sec:authorize="hasAuthority('ROLE_ADMINISTRADOR')">
+                        <label style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                            <input type="checkbox" th:field="*{permiteFinDeSemana}" style="width: 20px; height: 20px;">
+                            <span style="font-weight: bold; color: #ec4899;">[ADMIN] Permitir programar en fin de semana (Excepción)</span>
+                        </label>
+                        <small style="color: #64748b; font-size: 11px;">* Si se marca, el sistema ignorará la regla de no agendar en sábados o domingos.</small>
+                    </div>
+                    <!-- 👆 FIN CHECK -->
+                    
+                </div>
+                <div class="form-actions">
+                    <a th:href="@{/evento/listaevento}" class="btn btn-ghost">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar Evento</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: pie}"></div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const fechaInicio = document.getElementById("fechaInicio");
+            const fechaFin = document.getElementById("fechaFin");
+
+            if (fechaInicio && fechaFin) {
+                fechaInicio.addEventListener("change", function () {
+                    if (this.value) {
+                        fechaFin.min = this.value;
+                        if (fechaFin.value && fechaFin.value < this.value) {
+                            fechaFin.value = this.value;
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

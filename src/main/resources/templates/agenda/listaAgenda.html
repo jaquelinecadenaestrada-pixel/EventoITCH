@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Agenda de Eventos</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    
+    <div class="page-wrap">
+        <div class="page-head">
+            <div>
+                <h1>Control de <span class="grd">Agenda</span></h1>
+                <p>Fechas, horarios y prevención de traslape</p>
+            </div>
+        </div>
+
+        <div th:if="${msg != null}" class="alert" th:text="${msg}"></div>
+        <div th:if="${error != null}" class="alert-error" th:text="${error}"></div>
+        
+        <div class="card">
+            <div class="scroll-x">
+                <table class="tbl">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>EVENTO</th>
+                            <th>ESPACIO</th>
+                            <th>FECHA</th>
+                            <th>HORA INICIO</th>
+                            <th>HORA FIN</th>
+                            <th>DISPONIBILIDAD</th>
+                            <th>ESTADO</th>
+                            <th class="actions">ACCIÓN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="a : ${listaAgenda}">
+                            <td><strong th:text="${a.id}"></strong></td>
+                            <td th:text="${a.evento != null ? a.evento.titulo : 'N/A'}"></td>
+                            <td th:text="${a.espacio != null ? a.espacio.nombre : 'N/A'}"></td>
+                            <td th:text="${#temporals.format(a.fecha, 'dd/MM/yyyy')}"></td>
+                            <td th:text="${a.horaInicio}"></td>
+                            <td th:text="${a.horaFin}"></td>
+                            <td>
+                                <span class="chip" 
+                                      th:classappend="${a.estadoDisponibilidad == 'DISPONIBLE' ? ' chip-money' : ' chip-code'}" 
+                                      th:text="${a.estadoDisponibilidad}"></span>
+                            </td>
+                            
+                            <!-- 👇 LÓGICA DINÁMICA DEL ESTADO 👇 -->
+                            <td>
+                                <span th:if="${a.fecha != null and a.fecha.isBefore(#temporals.createNow().toLocalDate())}" 
+                                      class="chip chip-danger">VENCIDO</span>
+                                <span th:unless="${a.fecha != null and a.fecha.isBefore(#temporals.createNow().toLocalDate())}"
+                                      class="chip" 
+                                      th:classappend="${a.evento.estado == 'PROGRAMADO' ? ' chip-money' : 
+                                                      (a.evento.estado == 'EN_RIESGO' ? ' chip-code' : ' chip-puesto')}" 
+                                      th:text="${a.evento.estado}"></span>
+                            </td>
+                            
+                            <td class="actions"> 
+                                <!-- Ya no se puede "Liberar" una agenda vencida -->
+                                <a th:if="${a.fecha != null and !a.fecha.isBefore(#temporals.createNow().toLocalDate())}"
+                                   th:href="@{/agenda/eliminar/{id}(id=${a.id})}" 
+                                   class="btn btn-danger" 
+                                   onclick="return confirm('¿Liberar este horario?');">Liberar</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>

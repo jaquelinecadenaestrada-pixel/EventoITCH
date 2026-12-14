@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Validar Código QR</title>
+    <link rel="stylesheet" th:href="@{/css/editorial.css}">
+</head>
+<body>
+    <div th:insert="~{fragments/header :: menu}"></div>
+    <div class="page-wrap">
+        <div class="page-head">
+            <h1>Validar <span class="grd">Asistencia</span></h1>
+        </div>
+        <div th:if="${msg != null}" class="alert" th:text="${msg}"></div>
+        <div th:if="${error != null}" class="alert-error" th:text="${error}"></div>
+
+        <div class="form-card" style="max-width: 500px; margin: 0 auto;">
+            <form th:action="@{/asistencia/procesar-qr}" method="POST">
+                <div class="form-field">
+                    <label for="codigoHash">Escanea o ingresa el código (Hash)</label>
+                    <input type="text" id="codigoHash" name="codigoHash" placeholder="Ej. 550e8400-e29b..." required>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Registrar Asistencia</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div th:replace="~{fragments/footer :: pie}"></div>
+</body>
+</html>
